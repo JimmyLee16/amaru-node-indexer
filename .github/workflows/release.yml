@@ -26,7 +26,7 @@ jobs:
             target: aarch64-unknown-linux-gnu
             binary: amaru-indexer
             archive: tar.gz
-          - os: macos-14
+          - os: macos-15
             target: aarch64-apple-darwin
             binary: amaru-indexer
             archive: tar.gz
