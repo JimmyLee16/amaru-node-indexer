@@ -34,6 +34,9 @@ amaru-indexer verify --sqlite indexer.mainnet.sqlite
 # Query reward balance, deposit and delegation of a stake credential
 amaru-indexer account --network mainnet --input stake1u8v...
 
+# Index continuously alongside an independently running node, without embedding one
+amaru-indexer follow --network mainnet --sqlite indexer.mainnet.sqlite
+
 # Export a compressed consistent snapshot of the index
 amaru-indexer export-snapshot --sqlite indexer.mainnet.sqlite --output-dir snapshots
 ```
@@ -41,6 +44,13 @@ amaru-indexer export-snapshot --sqlite indexer.mainnet.sqlite --output-dir snaps
 `run` accepts the stock node's `--peer`, `--listen-address` and `--log-json` flags and
 embeds a full Amaru node: indexing happens in-process through ledger observers, and chain
 backfill closes the gap to the stable tip on startup instead of forcing a reseed.
+
+`follow` is the companion alternative: it starts no node at all and instead polls the chain
+database read-only while a stock `amaru` node writes it. New best-chain blocks are applied as
+they appear and orphaned blocks are undone on fork switches, so the index trails the volatile
+tip by one poll interval (`--poll-interval-ms`, default 5s). Both modes reconcile or seed the
+index on startup; pick `run` for a one-binary setup and `follow` when the node must stay
+independent of the indexer process.
 
 ## Current scope (MVP)
 

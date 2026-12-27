@@ -18,7 +18,7 @@ use std::path::{Path, PathBuf};
 
 use amaru_indexer::{
     DEFAULT_SEED_BATCH_SIZE, IndexerConfig, IndexerMode, OwnedLedgerEvent, ReconcileAction, account, backfill, export,
-    reconcile, schema, seed, validate_config, worker::WorkerHandle,
+    follow, reconcile, schema, seed, validate_config, worker::WorkerHandle,
 };
 use amaru_kernel::NetworkName;
 use amaru_ledger::store::ReadStore;
@@ -47,6 +47,19 @@ enum Commands {
     ExportSnapshot(ExportArgs),
     /// Query reward balance, deposit and delegation of a stake credential from the ledger state.
     Account(AccountArgs),
+    /// Index continuously without embedding a node: poll the chain database read-only
+    /// alongside an independently running Amaru node.
+    Follow(FollowArgs),
+}
+
+#[derive(Debug, Clone, Args)]
+struct FollowArgs {
+    #[command(flatten)]
+    store: StoreArgs,
+
+    /// Poll interval in milliseconds between catch-up cycles.
+    #[arg(long, default_value_t = 5000)]
+    poll_interval_ms: u64,
 }
 
 #[derive(Debug, Clone, Args)]
@@ -147,7 +160,30 @@ fn main() -> anyhow::Result<()> {
         Commands::Verify(args) => verify(&args),
         Commands::ExportSnapshot(args) => export_command(&args),
         Commands::Account(args) => account_command(&args),
+        Commands::Follow(args) => follow_command(&args),
     }
+}
+
+fn follow_command(args: &FollowArgs) -> anyhow::Result<()> {
+    let config = args.store.config().context("invalid follow configuration")?;
+    validate_config(&config)?;
+    prepare_index(&config).context("reconcile SQLite index with ledger stable tip")?;
+
+    println!(
+        "following chain read-only: network={}, chain={}, sqlite={}, poll={}ms",
+        config.network,
+        config.chain_dir.display(),
+        config.sqlite_path.display(),
+        args.poll_interval_ms,
+    );
+    println!("no embedded node is started; point this at a chain database written by an independently running node");
+
+    follow::follow_chain(&config, std::time::Duration::from_millis(args.poll_interval_ms), |stats| {
+        println!(
+            "follow progress: {} blocks applied, {} undone, tip slot {} height {}",
+            stats.applied, stats.undone, stats.tip_slot, stats.tip_height
+        );
+    })
 }
 
 impl StoreArgs {

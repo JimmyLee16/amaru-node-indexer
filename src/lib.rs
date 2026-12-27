@@ -18,6 +18,7 @@ pub mod apply;
 pub mod backfill;
 pub mod config;
 pub mod export;
+pub mod follow;
 pub mod reconcile;
 pub mod schema;
 pub mod seed;
