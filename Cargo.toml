@@ -50,3 +50,7 @@ todo = "warn"
 unwrap_used = "warn"
 wildcard_enum_match_arm = "warn"
 print_stdout = "deny"
+
+[profile.release]
+lto = "thin"
+strip = true
