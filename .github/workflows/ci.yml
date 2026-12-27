@@ -1,0 +1,50 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      CARGO_TERM_COLOR: always
+
+    steps:
+      - uses: actions/checkout@v4
+
+      # librocksdb-sys generates bindings with bindgen and needs libclang.
+      - name: Install LLVM/Clang
+        run: |
+          sudo apt-get update && sudo apt-get install -y clang libclang-dev llvm-dev
+          echo "LIBCLANG_PATH=$(llvm-config --libdir)" >> "$GITHUB_ENV"
+
+      - name: Rust toolchain (nightly pinned, matches rust-toolchain.toml)
+        uses: dtolnay/rust-toolchain@master
+        with:
+          toolchain: nightly-2026-09-04
+          components: rustfmt, clippy
+
+      - name: Cargo cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          key: ci-x86_64-unknown-linux-gnu
+
+      - name: fmt
+        run: cargo fmt --all -- --check
+
+      # amaru-node's build script fetches peer snapshots from GitHub during
+      # compilation; authenticating avoids low anonymous rate limits.
+      - name: clippy
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: cargo clippy --locked --all-targets -- -D warnings
+
+      - name: test
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: cargo test --locked --all-targets
