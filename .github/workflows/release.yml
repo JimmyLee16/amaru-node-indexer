@@ -41,15 +41,23 @@ jobs:
       # librocksdb-sys generates bindings with bindgen and needs libclang on every platform.
       - name: Install LLVM/Clang (ubuntu)
         if: runner.os == 'Linux'
-        run: sudo apt-get update && sudo apt-get install -y clang libclang-dev llvm-dev
+        # libclang lands in /usr/lib/llvm-<ver>/lib, which bindgen does not search by default.
+        run: |
+          sudo apt-get update && sudo apt-get install -y clang libclang-dev llvm-dev
+          dir="$(llvm-config --libdir 2>/dev/null || dirname "$(find /usr/lib -name 'libclang*.so*' | head -1)")"
+          echo "LIBCLANG_PATH=$dir" >> "$GITHUB_ENV"
 
       - name: Install LLVM/Clang (windows)
         if: runner.os == 'Windows'
-        run: choco install llvm -y
+        run: |
+          choco install llvm -y
+          echo "LIBCLANG_PATH=C:\Program Files\LLVM\bin" >> "$env:GITHUB_ENV"
 
       - name: Install LLVM/Clang (macos)
         if: runner.os == 'macOS'
-        run: brew install llvm
+        run: |
+          brew install llvm
+          echo "LIBCLANG_PATH=/opt/homebrew/opt/llvm/lib" >> "$GITHUB_ENV"
 
       - name: Rust toolchain (nightly pinned, matches rust-toolchain.toml)
         uses: dtolnay/rust-toolchain@master
@@ -63,8 +71,6 @@ jobs:
           key: ${{ matrix.target }}
 
       - name: Build
-        env:
-          LIBCLANG_PATH: ${{ runner.os == 'Windows' && 'C:\Program Files\LLVM\bin' || (runner.os == 'macOS' && '/opt/homebrew/opt/llvm/lib' || '') }}
         run: cargo build --release --locked --target ${{ matrix.target }}
 
       - name: Package (windows)
