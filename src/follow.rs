@@ -90,7 +90,7 @@ fn catch_up(
             .ok_or_else(|| anyhow::anyhow!("indexed tip block is absent from the chain store; rebuild is required"))?;
 
         if !chain.is_on_best_chain(point.into()) {
-            undo_indexed_tip(conn, chain, &tip_hash, &era_history)?;
+            undo_indexed_tip(conn, chain, &tip_hash, era_history)?;
             stats.undone += 1;
             continue;
         }
