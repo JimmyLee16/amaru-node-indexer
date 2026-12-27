@@ -4,6 +4,9 @@ An experimental SQLite indexer embedded in the Amaru node. It indexes payment an
 addresses with their UTxOs into a SQLite database that can be queried read-only by local
 tools (wallets, dashboards, the Amaru GUI) while the node keeps syncing.
 
+Maintained by [JimmyLee16](https://github.com/JimmyLee16). Built on top of
+[Amaru](https://github.com/pragma-org/amaru) by PRAGMA (Apache-2.0).
+
 ## Building
 
 This crate is developed outside the Amaru workspace and depends on Amaru crates through a
