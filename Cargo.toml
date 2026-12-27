@@ -1,0 +1,52 @@
+[package]
+name = "amaru-indexer"
+version = "0.1.0"
+edition = "2024"
+description = "SQLite payment and stake address indexer for Amaru"
+license = "Apache-2.0"
+authors = ["Amaru Maintainers <amaru@pragma.builders>"]
+repository = "https://github.com/pragma-org/amaru"
+homepage = "https://amaru.global"
+documentation = "https://docs.rs/amaru"
+rust-version = "1.97"
+keywords = ["cardano", "blockchain", "node", "ouroboros", "crypto"]
+categories = ["cryptography::cryptocurrencies"]
+
+[dependencies]
+anyhow = "1.0.104"
+clap = { version = "4.6.2", features = ["derive", "env"] }
+hex = "0.4.3"
+rusqlite = { version = "0.44.0", features = ["bundled", "backup"] }
+serde = { version = "1.0.229", default-features = false, features = ["alloc", "derive"] }
+serde_json = { version = "1.0.151", default-features = false, features = ["std"] }
+sha2 = "0.11.0"
+thiserror = "2.0.19"
+tokio = { version = "1.53.0", features = ["rt", "rt-multi-thread", "signal", "time", "sync"] }
+zstd = "0.13.3"
+
+# Amaru crates are not published on crates.io; they are pinned to an upstream revision.
+# Bump the rev deliberately when upgrading — the indexer uses internal node APIs.
+amaru-kernel = { git = "https://github.com/pragma-org/amaru.git", rev = "b9229d7e70f03a01a3b6a859d02bb32eb765524f" }
+amaru-ledger = { git = "https://github.com/pragma-org/amaru.git", rev = "b9229d7e70f03a01a3b6a859d02bb32eb765524f" }
+amaru-node = { git = "https://github.com/pragma-org/amaru.git", rev = "b9229d7e70f03a01a3b6a859d02bb32eb765524f" }
+amaru-ouroboros-traits = { git = "https://github.com/pragma-org/amaru.git", rev = "b9229d7e70f03a01a3b6a859d02bb32eb765524f" }
+amaru-stores = { git = "https://github.com/pragma-org/amaru.git", rev = "b9229d7e70f03a01a3b6a859d02bb32eb765524f" }
+
+[dev-dependencies]
+tempfile = "3.27.0"
+
+[lints.rust]
+rust_2018_idioms = "warn"
+rust_2018_compatibility = "warn"
+rust_2021_compatibility = "warn"
+nonstandard_style = { level = "deny" }
+future_incompatible = { level = "deny" }
+unexpected_cfgs = { level = "warn", priority = 1, check-cfg = ['cfg(coverage_nightly)'] }
+
+[lints.clippy]
+expect_used = "warn"
+panic = "warn"
+todo = "warn"
+unwrap_used = "warn"
+wildcard_enum_match_arm = "warn"
+print_stdout = "deny"
