@@ -71,6 +71,10 @@ jobs:
           key: ${{ matrix.target }}
 
       - name: Build
+        # amaru-node's build script fetches peer snapshots from the GitHub API and
+        # raw.githubusercontent.com; authenticating avoids low anonymous rate limits.
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: cargo build --release --locked --target ${{ matrix.target }}
 
       - name: Package (windows)
