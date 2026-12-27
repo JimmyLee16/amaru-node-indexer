@@ -1,5 +1,11 @@
 # amaru-indexer
 
+> **Legacy notice**: this repository is frozen at v0.1.x. It ships an all-in-one binary
+> that embeds a full Amaru node inside the indexer process — convenient for one-click
+> setups, but every upstream Amaru release makes it stale and forces a rebuild.
+> Active development moved to **[amaru-indexer](https://github.com/JimmyLee16/amaru-indexer)**,
+> a pure companion-process module that keeps working across node upgrades.
+
 An experimental SQLite indexer embedded in the Amaru node. It indexes payment and stake
 addresses with their UTxOs into a SQLite database that can be queried read-only by local
 tools (wallets, dashboards, the Amaru GUI) while the node keeps syncing.
